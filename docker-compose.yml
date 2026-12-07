@@ -6,8 +6,8 @@
 #
 # Outside Coolify, put the same names in a .env file — see .env.example.
 #
-# Both images build from the repository root (context "."), so the paths are the same
-# whatever directory the deploy tool runs the build from.
+# Use this file with Base Directory "/" (the repository root). To deploy the two apps
+# separately instead (Base Directory /frontend and /backend), see the README.
 services:
   db:
     image: postgres:17-alpine
@@ -26,8 +26,7 @@ services:
 
   backend:
     build:
-      context: .
-      dockerfile: backend/Dockerfile
+      context: ./backend
     restart: unless-stopped
     depends_on:
       db:
@@ -56,8 +55,7 @@ services:
 
   frontend:
     build:
-      context: .
-      dockerfile: frontend/Dockerfile
+      context: ./frontend
     restart: unless-stopped
     depends_on:
       backend:
@@ -65,8 +63,8 @@ services:
     environment:
       # Declares the public domain for this service and the container port Coolify proxies to.
       SERVICE_URL_FRONTEND_80: /
-    volumes:
-      - media:/var/www/media:ro
+      # Lets the frontend container pass /api and /media through to Django on one domain.
+      BACKEND_URL: http://backend:8000
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
       interval: 30s

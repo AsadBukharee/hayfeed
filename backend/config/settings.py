@@ -26,17 +26,32 @@ if not SECRET_KEY:
         raise ImproperlyConfigured("Set DJANGO_SECRET_KEY (or DJANGO_DEBUG=1 for local development).")
     SECRET_KEY = "dev-only-insecure-key"
 
-# APP_URL is the public address of the site, e.g. https://hayfeed.pk. On Coolify it is filled
-# in from the domain assigned to the frontend service; several addresses may be comma-separated.
-APP_URLS = [url if "://" in url else f"https://{url}" for url in env_list("APP_URL")]
-APP_HOSTS = [urlsplit(url).hostname for url in APP_URLS if urlsplit(url).hostname]
+def _urls(name):
+    return [url if "://" in url else f"https://{url}" for url in env_list(name)]
 
-ALLOWED_HOSTS = [*APP_HOSTS, *env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,backend")]
-CSRF_TRUSTED_ORIGINS = [
-    *{f"{scheme}://{host}" for host in APP_HOSTS for scheme in ("https", "http")},
-    *env_list("CSRF_TRUSTED_ORIGINS"),
+
+def _hosts(urls):
+    return [urlsplit(url).hostname for url in urls if urlsplit(url).hostname]
+
+
+def _origins(urls):
+    return sorted({f"{scheme}://{urlsplit(url).netloc}" for url in urls for scheme in ("https", "http")})
+
+
+# APP_URL: public address of the website (the frontend), e.g. https://hayfeed.pk.
+# COOLIFY_URL / COOLIFY_FQDN: this backend's own address when it runs as its own Coolify app.
+# Either may list several addresses separated by commas.
+APP_URLS = _urls("APP_URL")
+OWN_URLS = [*_urls("COOLIFY_URL"), *_urls("COOLIFY_FQDN")]
+
+ALLOWED_HOSTS = [
+    *_hosts(APP_URLS),
+    *_hosts(OWN_URLS),
+    *env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,backend"),
 ]
-CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
+CSRF_TRUSTED_ORIGINS = [*_origins(APP_URLS + OWN_URLS), *env_list("CSRF_TRUSTED_ORIGINS")]
+# The website may call this API from its own domain when the two are deployed separately.
+CORS_ALLOWED_ORIGINS = [*_origins(APP_URLS), *env_list("CORS_ALLOWED_ORIGINS")]
 
 # Used in password-reset and invite emails.
 FRONTEND_URL = (os.environ.get("FRONTEND_URL") or (APP_URLS[0] if APP_URLS else "http://localhost:5173")).rstrip("/")

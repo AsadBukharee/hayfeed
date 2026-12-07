@@ -33,29 +33,44 @@ Checks: `python manage.py test` in `backend/`, `npm run lint && npm run build` i
 
 ## Deploy on Coolify
 
-1. **New resource → Public/Private repository** → this repo, branch `main`,
-   build pack **Docker Compose**, **Base Directory `/`**, Docker Compose Location
-   `/docker-compose.yml`. (Leave Base Directory at `/` — the images build from the repo root.)
-2. Coolify reads the compose file and shows three services. Open **frontend → Domains**
-   and enter your domain (for example `https://hayfeed.pk`). That is the only service
-   with a domain; `backend` and `db` stay internal.
-3. In **Environment Variables** fill in the two required values,
-   `DJANGO_SUPERUSER_EMAIL` and `DJANGO_SUPERUSER_PASSWORD`. The database password,
-   Django secret key and public URL are generated and wired up by Coolify
-   (`SERVICE_PASSWORD_64_*`, `SERVICE_URL_FRONTEND_80`). Add the `EMAIL_*` values if you
-   want password-reset and invite emails to be sent.
-4. **Deploy.** On start the backend migrates the database and creates the categories,
-   seller plans and the admin account. Uploads persist in the `media` volume and the
-   database in `pgdata`, so redeploys keep your data.
+Coolify's proxy (Traefik) handles domains and TLS. Pick one of the two layouts.
 
-Sign in with the admin account to reach `/admin` (marketplace admin). Django's own admin
-is at `/django-admin/`.
+### A. Two apps (Dockerfile build pack)
 
-Changing the domain later only needs the new domain on the frontend service and a
-redeploy. Auto-deploy on push works with Coolify's normal webhook / GitHub App setup.
+Each folder has its own Dockerfile and builds from its own directory.
 
-**Without Coolify:** copy `.env.example` to `.env`, fill in the last block, and publish the
-frontend with a small override (`services: { frontend: { ports: ["80:80"] } }`).
+1. **Database** — add a PostgreSQL resource and copy its internal connection URL.
+2. **Backend** — new application from this repo, build pack **Dockerfile**,
+   **Base Directory `/backend`**, port **8000**, domain e.g. `https://api.hayfeed.pk`.
+   Environment variables:
+
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL` | the PostgreSQL URL from step 1 |
+   | `DJANGO_SECRET_KEY` | a long random string (`openssl rand -hex 32`) |
+   | `APP_URL` | the website's address, e.g. `https://hayfeed.pk` |
+   | `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD` | first admin login |
+   | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | optional SMTP |
+
+   Add a **persistent storage** mounted at `/app/media` so uploaded photos survive redeploys.
+3. **Frontend** — new application from this repo, build pack **Dockerfile**,
+   **Base Directory `/frontend`**, port **80**, domain e.g. `https://hayfeed.pk`.
+   One **build** variable: `VITE_API_URL=https://api.hayfeed.pk/api` (the backend's
+   address plus `/api`). Redeploy the frontend if that address ever changes.
+
+The container's nginx only hands out the built files; it does no routing.
+
+### B. One stack (Docker Compose build pack)
+
+Build pack **Docker Compose**, **Base Directory `/`**, compose file `/docker-compose.yml`.
+Give the **frontend** service your domain and fill in `DJANGO_SUPERUSER_EMAIL` and
+`DJANGO_SUPERUSER_PASSWORD`. Coolify generates the database password, secret key and
+public URL; database and uploads are kept in the `pgdata` and `media` volumes. In this
+layout the whole site, API included, is on the one domain.
+
+In both layouts the backend migrates the database on start and creates the categories,
+seller plans and the admin account. Sign in with the admin account to reach `/admin`;
+Django's own admin is at `/django-admin/` on the backend.
 
 ## How it is organised
 

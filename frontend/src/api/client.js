@@ -2,6 +2,12 @@
 // token is refreshed once, transparently, and concurrent requests share that refresh.
 
 const BASE = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
+
+// Uploaded photos are stored as /media/... paths. When the API lives on another domain
+// they have to be fetched from there, not from the website's own address.
+const API_ORIGIN = /^https?:\/\//.test(BASE) ? new URL(BASE).origin : "";
+export const assetUrl = (src) =>
+  API_ORIGIN && typeof src === "string" && src.startsWith("/media/") ? API_ORIGIN + src : src;
 const ACCESS_KEY = "hayfeed_access";
 const REFRESH_KEY = "hayfeed_refresh";
 
