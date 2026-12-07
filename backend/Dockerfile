@@ -1,3 +1,4 @@
+# Build from the repository root:  docker build -f backend/Dockerfile .
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -7,10 +8,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY requirements.txt .
+COPY backend/requirements.txt .
 RUN pip install -r requirements.txt
 
-COPY . .
+COPY backend/ .
 
 # Static files for the Django admin are baked into the image; uploads live on a volume.
 RUN DJANGO_DEBUG=1 python manage.py collectstatic --noinput \

@@ -34,7 +34,8 @@ Checks: `python manage.py test` in `backend/`, `npm run lint && npm run build` i
 ## Deploy on Coolify
 
 1. **New resource → Public/Private repository** → this repo, branch `main`,
-   build pack **Docker Compose**, compose file `/docker-compose.yml`, base directory `/`.
+   build pack **Docker Compose**, **Base Directory `/`**, Docker Compose Location
+   `/docker-compose.yml`. (Leave Base Directory at `/` — the images build from the repo root.)
 2. Coolify reads the compose file and shows three services. Open **frontend → Domains**
    and enter your domain (for example `https://hayfeed.pk`). That is the only service
    with a domain; `backend` and `db` stay internal.
