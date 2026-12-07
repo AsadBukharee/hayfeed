@@ -1,0 +1,57 @@
+# One stack for Coolify (Docker Compose build pack) or any Docker host.
+# Point your domain at the `frontend` service, port 80. Values come from .env — see .env.example.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hayfeed
+      POSTGRES_USER: hayfeed
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hayfeed -d hayfeed"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY}
+      DJANGO_ALLOWED_HOSTS: ${APP_DOMAIN:?set APP_DOMAIN},backend,localhost,127.0.0.1
+      CSRF_TRUSTED_ORIGINS: https://${APP_DOMAIN}
+      FRONTEND_URL: https://${APP_DOMAIN}
+      DATABASE_URL: postgres://hayfeed:${POSTGRES_PASSWORD}@db:5432/hayfeed
+      DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL:-}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-}
+      SEED_DEMO: ${SEED_DEMO:-0}
+      DELIVERY_FEE: ${DELIVERY_FEE:-2500}
+      EMAIL_HOST: ${EMAIL_HOST:-}
+      EMAIL_PORT: ${EMAIL_PORT:-587}
+      EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-hayfeed.pk <hello@hayfeed.pk>}
+    volumes:
+      - media:/app/media
+    expose:
+      - "8000"
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    volumes:
+      - media:/var/www/media:ro
+    expose:
+      - "80"
+
+volumes:
+  pgdata:
+  media:
