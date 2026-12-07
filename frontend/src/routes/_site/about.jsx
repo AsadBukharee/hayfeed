@@ -65,14 +65,15 @@ function AboutPage() {
               </Button>
             </div>
           </div>
-          <div className="forest-mesh relative aspect-[4/3] overflow-hidden rounded-3xl">
-            <div className="glass-dark absolute inset-x-[8%] bottom-[8%] top-[42%] rounded-[50%]" />
+          <div className="meadow relative aspect-[4/3] overflow-hidden rounded-3xl border border-white">
+            <div className="sun-rays absolute inset-0" />
+            <div className="glass-floor absolute inset-x-0 bottom-0 h-[28%]" />
             <img
               src="/img/3d/truck.webp"
               alt="A truck loaded with hay bales"
               width="1000"
               height="1000"
-              className="animate-drift absolute inset-0 h-full w-full object-contain p-4 drop-shadow-[0_26px_26px_rgba(3,20,12,0.45)]"
+              className="animate-drift absolute inset-0 h-full w-full object-contain p-4 drop-shadow-[0_24px_22px_rgba(30,70,45,0.28)]"
             />
           </div>
         </div>

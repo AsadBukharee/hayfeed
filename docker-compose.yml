@@ -1,5 +1,10 @@
-# One stack for Coolify (Docker Compose build pack) or any Docker host.
-# Point your domain at the `frontend` service, port 80. Values come from .env — see .env.example.
+# hayfeed.pk — one stack for Coolify (Docker Compose build pack).
+#
+# Coolify fills in every SERVICE_* value itself: the public URL comes from the domain you
+# give the `frontend` service, and the database password and Django secret are generated
+# once and kept. The only things to type in are the admin login and (optionally) SMTP.
+#
+# Outside Coolify, put the same names in a .env file — see .env.example.
 services:
   db:
     image: postgres:17-alpine
@@ -7,7 +12,7 @@ services:
     environment:
       POSTGRES_DB: hayfeed
       POSTGRES_USER: hayfeed
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_64_POSTGRES}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -17,19 +22,18 @@ services:
       retries: 10
 
   backend:
-    build: ./backend
+    build:
+      context: ./backend
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     environment:
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY}
-      DJANGO_ALLOWED_HOSTS: ${APP_DOMAIN:?set APP_DOMAIN},backend,localhost,127.0.0.1
-      CSRF_TRUSTED_ORIGINS: https://${APP_DOMAIN}
-      FRONTEND_URL: https://${APP_DOMAIN}
-      DATABASE_URL: postgres://hayfeed:${POSTGRES_PASSWORD}@db:5432/hayfeed
-      DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL:-}
-      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-}
+      DJANGO_SECRET_KEY: ${SERVICE_PASSWORD_64_DJANGOSECRET}
+      DATABASE_URL: postgres://hayfeed:${SERVICE_PASSWORD_64_POSTGRES}@db:5432/hayfeed
+      APP_URL: ${SERVICE_URL_FRONTEND_80}
+      DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL:?}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:?}
       SEED_DEMO: ${SEED_DEMO:-0}
       DELIVERY_FEE: ${DELIVERY_FEE:-2500}
       EMAIL_HOST: ${EMAIL_HOST:-}
@@ -39,18 +43,30 @@ services:
       DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-hayfeed.pk <hello@hayfeed.pk>}
     volumes:
       - media:/app/media
-    expose:
-      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
     restart: unless-stopped
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+    environment:
+      # Declares the public domain for this service and the container port Coolify proxies to.
+      SERVICE_URL_FRONTEND_80: /
     volumes:
       - media:/var/www/media:ro
-    expose:
-      - "80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
 volumes:
   pgdata:

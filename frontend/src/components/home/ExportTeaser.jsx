@@ -12,18 +12,19 @@ export default function ExportTeaser() {
     <section className="mx-auto w-full max-w-7xl px-4 pb-4 sm:px-6 lg:px-8">
       <Reveal>
         <div className="group grid overflow-hidden rounded-3xl border border-border/70 bg-card lg:grid-cols-2">
-          <div className="forest-mesh relative min-h-[300px] overflow-hidden lg:min-h-[400px]">
-            <div className="glass-dark absolute inset-x-[12%] bottom-[10%] top-[38%] rounded-[50%]" />
+          <div className="meadow relative min-h-[300px] overflow-hidden lg:min-h-[400px]">
+            <div className="sun-rays absolute inset-0" />
+            <div className="glass-floor absolute inset-x-0 bottom-0 h-[30%]" />
             <img
               src="/img/3d/export-stack.webp"
               alt="Baled rice straw on a pallet beside a shipping container"
               width="1000"
               height="1000"
               loading="lazy"
-              className="absolute inset-0 h-full w-full object-contain p-6 drop-shadow-[0_26px_26px_rgba(3,20,12,0.45)] transition-transform duration-700 group-hover:scale-105"
+              className="absolute inset-0 h-full w-full object-contain p-6 drop-shadow-[0_24px_22px_rgba(30,70,45,0.28)] transition-transform duration-700 group-hover:scale-105"
             />
-            <span className="glass-dark absolute left-5 top-5 inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-[#FBF7EC]">
-              <Container className="h-4 w-4 text-amber-200" strokeWidth={1.7} /> {t("export.li1")}
+            <span className="glass-screen absolute left-5 top-5 inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-[#173d2a]">
+              <Container className="h-4 w-4 text-amber-600" strokeWidth={1.7} /> {t("export.li1")}
             </span>
           </div>
           <div className="flex flex-col justify-center p-8 sm:p-12">

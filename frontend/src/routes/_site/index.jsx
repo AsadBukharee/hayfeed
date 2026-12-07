@@ -35,7 +35,7 @@ function HomePage() {
 
   return (
     <>
-      <Hero categories={categories} activity={listings} />
+      <Hero activity={listings} />
 
       <LiveStats />
 

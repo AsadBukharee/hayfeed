@@ -33,28 +33,29 @@ function ExportPage() {
 
   return (
     <div>
-      <section className="forest-mesh relative isolate overflow-hidden">
+      <section className="meadow relative isolate overflow-hidden">
+        <div className="sun-rays pointer-events-none absolute inset-0 -z-10" />
+        <div className="glass-floor pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[24%]" />
         <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8 lg:py-20">
           <div>
-            <span className="glass-dark inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#F2E4C4]">
+            <span className="glass-screen relative inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-emerald-800">
               <Ship className="h-3.5 w-3.5" strokeWidth={1.8} /> Export desk
             </span>
-            <h1 className="mt-5 max-w-2xl font-heading text-4xl leading-tight text-[#FBF7EC] sm:text-6xl">
+            <h1 className="mt-5 max-w-2xl font-heading text-4xl leading-tight text-[#143626] sm:text-6xl">
               Pakistani fodder, packed for the world
             </h1>
-            <p className="mt-4 max-w-xl text-[#EDE3D2]/85">
+            <p className="mt-4 max-w-xl text-[#2c4a3a]">
               Compressed bales, container volumes and documented specifications — from growers and
               traders who already supply overseas buyers.
             </p>
           </div>
           <div className="relative mx-auto aspect-[5/4] w-full max-w-md">
-            <div className="glass-dark absolute inset-x-[6%] bottom-[6%] top-[36%] rounded-[50%]" />
             <img
               src="/img/3d/export-stack.webp"
               alt="Baled rice straw on a pallet beside a shipping container"
               width="1000"
               height="1000"
-              className="animate-drift absolute inset-0 h-full w-full object-contain drop-shadow-[0_26px_26px_rgba(3,20,12,0.45)]"
+              className="animate-drift absolute inset-0 h-full w-full object-contain drop-shadow-[0_24px_22px_rgba(30,70,45,0.28)]"
             />
           </div>
         </div>

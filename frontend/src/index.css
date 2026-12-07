@@ -214,24 +214,54 @@
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
 }
-/* Frosted panel for dark (forest-green) sections. */
-.glass-dark {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06));
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow:
-    0 30px 70px -30px rgba(3, 20, 12, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  -webkit-backdrop-filter: blur(20px) saturate(1.5);
-  backdrop-filter: blur(20px) saturate(1.5);
-}
-/* The forest backdrop the hero and feature panels sit on: depth without a photograph. */
-.forest-mesh {
+/* Daylight backdrop for the hero and feature panels: white into pale green, with warm
+   sun from the upper left and a soft meadow haze along the floor. */
+.meadow {
   background:
-    radial-gradient(60% 55% at 78% 30%, rgba(245, 190, 80, 0.3), transparent 62%),
-    radial-gradient(45% 50% at 12% 12%, rgba(64, 170, 110, 0.4), transparent 60%),
-    radial-gradient(70% 60% at 50% 110%, rgba(8, 40, 26, 0.9), transparent 70%),
-    linear-gradient(135deg, #0d3a26 0%, #175238 45%, #1f5e3a 100%);
+    radial-gradient(46% 60% at 0% 0%, rgba(255, 214, 120, 0.5), transparent 68%),
+    radial-gradient(40% 44% at 14% 100%, rgba(126, 190, 96, 0.34), transparent 72%),
+    radial-gradient(50% 46% at 92% 96%, rgba(150, 214, 178, 0.3), transparent 70%),
+    linear-gradient(180deg, #ffffff 0%, #f6fbf2 55%, #eaf5e3 100%);
 }
+/* Shafts of light fanning out from the sun corner. */
+.sun-rays {
+  background: repeating-conic-gradient(from 100deg at 0% 0%, rgba(255, 226, 150, 0.34) 0deg 2.2deg, transparent 2.2deg 7deg);
+  -webkit-mask-image: radial-gradient(70% 90% at 0% 0%, #000, transparent 72%);
+  mask-image: radial-gradient(70% 90% at 0% 0%, #000, transparent 72%);
+}
+/* Polished floor: a bright band that mirrors what stands above it. */
+.glass-floor {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.82) 40%, rgba(236, 246, 231, 0.9) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.9);
+}
+/* A sheet of clear glass: frosted face, white rim, cyan-green light along the edges. */
+.glass-screen {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.5) 46%, rgba(226, 248, 240, 0.42) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 0 0 1px rgba(110, 214, 196, 0.28),
+    7px 8px 0 -2px rgba(196, 240, 228, 0.42),
+    0 40px 70px -34px rgba(34, 84, 58, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -24px 40px -30px rgba(88, 204, 180, 0.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+.glass-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 26%, rgba(255, 255, 255, 0) 70%, rgba(150, 232, 222, 0.3) 100%);
+}
+/* Mirror image on the floor where the browser supports it. */
+@media (min-width: 1024px) {
+  .floor-reflect {
+    -webkit-box-reflect: below 10px linear-gradient(transparent 62%, rgba(255, 255, 255, 0.22));
+  }
+}
+
 /* Soft pool of colour behind glass cards on light sections, so the blur has something to catch. */
 .glow-field {
   background:

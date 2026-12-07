@@ -2,6 +2,7 @@
 import os
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
@@ -25,12 +26,20 @@ if not SECRET_KEY:
         raise ImproperlyConfigured("Set DJANGO_SECRET_KEY (or DJANGO_DEBUG=1 for local development).")
     SECRET_KEY = "dev-only-insecure-key"
 
-ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,backend")
-CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
+# APP_URL is the public address of the site, e.g. https://hayfeed.pk. On Coolify it is filled
+# in from the domain assigned to the frontend service; several addresses may be comma-separated.
+APP_URLS = [url if "://" in url else f"https://{url}" for url in env_list("APP_URL")]
+APP_HOSTS = [urlsplit(url).hostname for url in APP_URLS if urlsplit(url).hostname]
+
+ALLOWED_HOSTS = [*APP_HOSTS, *env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,backend")]
+CSRF_TRUSTED_ORIGINS = [
+    *{f"{scheme}://{host}" for host in APP_HOSTS for scheme in ("https", "http")},
+    *env_list("CSRF_TRUSTED_ORIGINS"),
+]
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
 
-# Public URL of the frontend: used in password-reset and invite emails.
-FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+# Used in password-reset and invite emails.
+FRONTEND_URL = (os.environ.get("FRONTEND_URL") or (APP_URLS[0] if APP_URLS else "http://localhost:5173")).rstrip("/")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -145,11 +154,11 @@ DELIVERY_FEE = int(os.environ.get("DELIVERY_FEE", "2500"))  # PKR, charged once 
 TRIAL_DAYS = int(os.environ.get("TRIAL_DAYS", "60"))
 
 if not DEBUG:
-    # TLS is terminated by the reverse proxy (Coolify/Traefik) in front of nginx.
+    # TLS is terminated by the reverse proxy (Coolify's Traefik/Caddy) in front of nginx.
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
+    # Cookies are marked secure whenever the site is served over https.
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = FRONTEND_URL.startswith("https://")
 
 LOGGING = {
     "version": 1,
